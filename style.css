@@ -506,3 +506,14 @@ h2[id] { scroll-margin-top: calc(var(--entete) + 64px); }
 .recit-histoire a { color: var(--accent); font-weight: 600; }
 .recit-histoire ul { padding-left: 1.2rem; }
 .recit-histoire li { margin-bottom: .5rem; }
+
+/* Notre histoire : frise des grandes étapes et encadrés « En bref » */
+.fil-histoire { list-style: none; margin: 1.6rem 0 2.2rem; padding: 0 0 0 1.4rem; border-left: 3px solid var(--accent); display: grid; gap: 1rem; }
+.fil-histoire li { position: relative; display: grid; grid-template-columns: 5.5rem 1fr; column-gap: .9rem; row-gap: .1rem; }
+.fil-histoire li::before { content: ""; position: absolute; left: calc(-1.4rem - 8px); top: .45rem; width: 13px; height: 13px; border-radius: 50%; background: var(--fond, #faf7f2); border: 3px solid var(--accent); }
+.fil-date { grid-row: span 2; font-weight: 700; font-size: 1.05rem; color: var(--accent); }
+.fil-lieu { font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--encre-3); }
+.fil-texte { font-size: 1.02rem; line-height: 1.5; }
+.en-bref { background: var(--surface); border: 1px solid #e6e0d6; border-left: 4px solid var(--accent); border-radius: 10px; padding: .8rem 1rem; font-size: 1rem; line-height: 1.55; margin: .4rem 0 1.4rem; }
+.en-bref-etiquette { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 700; margin-bottom: .2rem; }
+@media (max-width: 560px) { .fil-histoire li { grid-template-columns: 1fr; } .fil-date { grid-row: auto; } }

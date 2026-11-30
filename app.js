@@ -187,7 +187,7 @@
 
     const racine = P.get(RACINE);
     const intro = A.meta.introduction ||
-      `Des villages d’Alsace et de la région de Valence aux rues d’Alger, des vignes du Médoc jusqu’à Marseille : voici l’histoire des familles dont nous descendons, retrouvée génération après génération.`;
+      `Les visages, les lieux et les papiers de ceux qui nous ont précédés : des actes retrouvés un à un dans les archives, pour que chacun puisse connaître d’où il vient.`;
 
     main.innerHTML = `
     <div class="page">
@@ -276,7 +276,7 @@
     main.innerHTML = `<div class="page page-histoire">
       <p class="surtitre">Le grand récit</p>
       <h1>Notre histoire</h1>
-      <p class="chapeau">D’Alsace, du Médoc et de Valence jusqu’à Marseille : comment nos familles se sont rencontrées, génération après génération.</p>
+      <p class="chapeau">Un douanier alsacien, un peintre du Médoc et un jardinier espagnol : comment trois familles que tout séparait ont fini par n’en faire qu’une.</p>
       <div class="sommaire-histoire" role="navigation" aria-label="Sommaire"><b>Sommaire</b><ul></ul></div>
       <article class="recit recit-histoire">${A.histoire}</article>
     </div>`;
