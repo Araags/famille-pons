@@ -517,3 +517,7 @@ h2[id] { scroll-margin-top: calc(var(--entete) + 64px); }
 .en-bref { background: var(--surface); border: 1px solid #e6e0d6; border-left: 4px solid var(--accent); border-radius: 10px; padding: .8rem 1rem; font-size: 1rem; line-height: 1.55; margin: .4rem 0 1.4rem; }
 .en-bref-etiquette { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 700; margin-bottom: .2rem; }
 @media (max-width: 560px) { .fil-histoire li { grid-template-columns: 1fr; } .fil-date { grid-row: auto; } }
+.anecdote { background: #fbf3e6; border: 1px solid #ecdcc2; border-radius: 12px; padding: 1rem 1.2rem; margin: 1.4rem 0; }
+.anecdote-etiquette { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: #9a6a2e; font-weight: 700; margin-bottom: .3rem; }
+.anecdote-titre { display: block; font-family: var(--titres, Georgia, serif); font-size: 1.15rem; margin-bottom: .3rem; }
+.anecdote p { margin: 0; font-size: 1.02rem; line-height: 1.65; }
