@@ -212,7 +212,8 @@
         <div class="chiffre"><b>${maxGen}</b><span>générations d’ancêtres</span></div>
         ${plusAncien ? `<div class="chiffre"><b>${anneeNaiss(plusAncien)}</b><span>naissance la plus ancienne<br><a href="#/personne/${plusAncien.id}">${h(nomAffiche(plusAncien))}</a></span></div>` : ''}
         <div class="chiffre"><b>${Object.keys(pays).length}</b><span>pays d’origine</span></div>
-        <div class="chiffre"><b>${photos.size}</b><span>photos</span></div>
+        <div class="chiffre"><b>${new Set(A.personnes.flatMap((p) => (p.documents || []).map((d) => d.fichier))).size}</b><span>documents d’archives<br><a href="#/galerie">Les voir</a></span></div>
+        ${photos.size ? `<div class="chiffre"><b>${photos.size}</b><span>photo${photos.size > 1 ? 's' : ''}</span></div>` : ''}
       </div>
 
       ${(A.meta.nouveautes || []).length ? `
@@ -831,10 +832,11 @@
       if (p.masque || (directs && !p.generation)) continue;
       const pousser = (f, type, txt) => { if (f?.date?.annee) evs.push({ an: f.date.annee, iso: f.date.iso || String(f.date.annee), type, html: txt }); };
       const lien = `<a href="#/personne/${p.id}">${h(nomAffiche(p))}</a>`;
-      pousser(p.naissance || p.bapteme, 'n', `Naissance de ${lien}${(p.naissance || p.bapteme)?.lieu ? ' à ' + h(lieuCourt((p.naissance || p.bapteme).lieu)) : ''}`);
+      const de = /^[aeiouyhàâéèêëîïôöûü]/i.test(nomAffiche(p)) ? 'd’' : 'de ';
+      pousser(p.naissance || p.bapteme, 'n', `Naissance ${de}${lien}${(p.naissance || p.bapteme)?.lieu ? ' à ' + h(lieuCourt((p.naissance || p.bapteme).lieu)) : ''}`);
       for (const c of p.conjoints) if (c.mariage && (p.sexe === 'M' || !P.get(c.id) || (directs && !P.get(c.id).generation)))
-        pousser(c.mariage, 'm', `Mariage de ${lien}${P.get(c.id) ? ' et <a href="#/personne/' + c.id + '">' + h(nomAffiche(P.get(c.id))) + '</a>' : ''}${c.mariage.lieu ? ' à ' + h(lieuCourt(c.mariage.lieu)) : ''}`);
-      pousser(p.deces, 'd', `Décès de ${lien}${p.deces?.lieu ? ' à ' + h(lieuCourt(p.deces.lieu)) : ''}`);
+        pousser(c.mariage, 'm', `Mariage ${de}${lien}${P.get(c.id) ? ' et <a href="#/personne/' + c.id + '">' + h(nomAffiche(P.get(c.id))) + '</a>' : ''}${c.mariage.lieu ? ' à ' + h(lieuCourt(c.mariage.lieu)) : ''}`);
+      pousser(p.deces, 'd', `Décès ${de}${lien}${p.deces?.lieu ? ' à ' + h(lieuCourt(p.deces.lieu)) : ''}`);
     }
     for (const c of A.contexte) evs.push({ an: Number(c.date.slice(0, 4)), iso: c.date, type: 'h', html: `<strong>${h(c.titre)}</strong> — ${h(c.texte)} <a href="${h(c.source.url)}" target="_blank" rel="noopener">(source)</a>`, histoire: true });
     evs.sort((a, b) => a.iso.localeCompare(b.iso));
@@ -874,6 +876,16 @@
       const an = ph.date ? Number(String(ph.date).slice(0, 4)) : null;
       toutes.push({ ...ph, qui: p, personnes: qui.map((x) => x.id), decennie: an ? Math.floor(an / 10) * 10 : null, branches: [...new Set(qui.map((x) => x.branche))] });
     }
+    // Documents d'archives (une fois chacun, chez leur propriétaire), du plus ancien au plus récent
+    const docs = []; const docsVus = new Set();
+    for (const p of A.personnes) for (const d of p.documents || []) {
+      if (!d.fichier || docsVus.has(d.fichier) || !/\.(png|jpe?g|webp)$/i.test(d.fichier)) continue;
+      const proprio = (d.fichier.split('/').pop().match(/^([IX]\d+)_/) || [])[1];
+      if (proprio && proprio !== p.id && P.get(proprio) && (P.get(proprio).documents || []).some((x) => x.fichier === d.fichier)) continue;
+      docsVus.add(d.fichier); docs.push({ ...d, qui: p });
+    }
+    docs.sort((x, y) => String(x.date || '9999').localeCompare(String(y.date || '9999')));
+    const legendePropre = (l) => (!l || /capture d.écran|^[A-Z]{2,4}[_-]?\d{3,}|\d{6,}/i.test(l) ? '' : l);
     const fPers = r.params.get('p') || '', fBr = r.params.get('b') || '', fEp = r.params.get('e') || '';
     const liste = toutes.filter((ph) => (!fPers || ph.personnes.includes(fPers)) && (!fBr || ph.branches.includes(fBr)) && (!fEp || String(ph.decennie) === fEp));
     const personnesAvec = [...new Set(toutes.flatMap((x) => x.personnes))].map((i) => P.get(i)).sort((a, b) => nomAffiche(a).localeCompare(nomAffiche(b), 'fr'));
@@ -881,15 +893,20 @@
     main.innerHTML = `
       <div class="page">
         <p class="surtitre">Galerie</p>
-        <h1>Les photos de famille</h1>
-        <p class="chapeau">${toutes.length} photo${toutes.length > 1 ? 's' : ''}. Touchez une photo pour l’agrandir.</p>
+        <h1>Photos et documents</h1>
+        <p class="chapeau">Les visages de la famille et les papiers retrouvés dans les archives.</p>
+        <h2>Les photos de famille</h2>
+        ${toutes.length ? `<p class="intro-section">${toutes.length} photo${toutes.length > 1 ? 's' : ''}. Touchez une photo pour l’agrandir.</p>` : ''}
         <div class="filtres">
           <select class="champ" id="f-p" aria-label="Filtrer par personne"><option value="">Toutes les personnes</option>${personnesAvec.map((p) => `<option value="${p.id}" ${p.id === fPers ? 'selected' : ''}>${h(nomAffiche(p))}</option>`).join('')}</select>
           <select class="champ" id="f-b" aria-label="Filtrer par branche"><option value="">Toutes les branches</option>${A.branches.map((b) => `<option value="${b.id}" ${b.id === fBr ? 'selected' : ''}>${h(b.nom)}</option>`).join('')}</select>
           <select class="champ" id="f-e" aria-label="Filtrer par époque"><option value="">Toutes les époques</option>${decennies.map((d) => `<option value="${d}" ${String(d) === fEp ? 'selected' : ''}>Années ${d}</option>`).join('')}</select>
         </div>
-        ${liste.length ? `<div class="mosaique">${liste.map((ph, i) => `<button class="vignette" data-i="${i}"><img src="${h(ph.fichier)}" alt="${h(ph.legende || 'Photo de ' + ph.personnes.map((x) => nomAffiche(P.get(x))).join(', '))}" loading="lazy"><span class="legende"><strong>${h(ph.personnes.map((x) => nomAffiche(P.get(x))).join(', '))}</strong>${h(ph.legende || '')}${ph.date ? ' · ' + h(ph.date) : ''}</span></button>`).join('')}</div>`
-          : `<p class="vide">Aucune photo pour ce choix. ${A.meta.mode === 'partage' ? 'Dans la version partageable, les photos récentes et celles des personnes vivantes ne sont pas affichées.' : ''}</p>`}
+        ${liste.length ? `<div class="mosaique">${liste.map((ph, i) => `<button class="vignette" data-i="${i}"><img src="${h(ph.fichier)}" alt="${h(ph.legende || 'Photo de ' + ph.personnes.map((x) => nomAffiche(P.get(x))).join(', '))}" loading="lazy"><span class="legende"><strong>${h(ph.personnes.map((x) => nomAffiche(P.get(x))).join(', '))}</strong>${h(legendePropre(ph.legende))}${ph.date ? ' · ' + h(ph.date) : ''}</span></button>`).join('')}</div>`
+          : `<p class="vide">${A.meta.mode === 'partage' ? 'Les photos récentes et celles des personnes vivantes ne sont pas affichées dans cette version. Vous avez une photo ancienne ? Dites-le dans la rubrique « Questions ».' : 'Aucune photo pour ce choix.'}</p>`}
+        <h2>Les documents d’archives</h2>
+        <p class="intro-section">${docs.length} documents : actes de naissance, de mariage, registres militaires, journaux… Touchez un document pour le lire sur la fiche de la personne.</p>
+        <div class="nouveautes">${docs.map((d) => `<a class="nouveaute" href="#/personne/${d.qui.id}"><img src="${h(d.fichier)}" alt="" loading="lazy"><span class="nouveaute-texte"><b>${h(d.titre)}</b><span>${d.date ? h(String(d.date).slice(0, 4)) + ' · ' : ''}${h(nomAffiche(d.qui))}</span></span></a>`).join('')}</div>
       </div>`;
     const maj = () => {
       const q = new URLSearchParams();
