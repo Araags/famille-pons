@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Notre famille</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%239A4A2E'/%3E%3Cpath d='M32 50V30M32 34l-10-9M32 30l9-10M32 40l8-6' stroke='%23FAF7F2' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="marque" href="#/">
+      <svg class="marque-icone" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M32 50V30M32 34l-10-9M32 30l9-10M32 40l8-6"/></svg>
+      <span class="marque-texte" id="titre-site">Notre famille</span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#/" data-route="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></a>
+      <a href="#/histoire" data-route="histoire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg><span>Histoire</span></a>
+      <a href="#/arbre" data-route="arbre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h5v4H5zM14 4h5v4h-5zM9.5 16h5v4h-5zM7.5 8v3h9V8M12 11v5"/></svg><span>Arbre</span></a>
+      <a href="#/carte" data-route="carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg><span>Carte</span></a>
+      <a href="#/frise" data-route="frise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M7 8v8M12 6v12M17 9v6"/></svg><span>Frise</span></a>
+      <a href="#/galerie" data-route="galerie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.5"/></svg><span>Photos</span></a>
+      <a href="#/questions" data-route="questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.2a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9M12 13.5v.01"/></svg><span>Questions</span><span class="puce compteur-attente" hidden></span></a>
+      <a href="#/recherche" data-route="recherche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span>Chercher</span></a>
+    </nav>
+  </header>
+
+  <main id="contenu" tabindex="-1"></main>
+
+  <footer class="pied" id="pied"></footer>
+
+  <div class="visionneuse" id="visionneuse" hidden role="dialog" aria-modal="true" aria-label="Photo agrandie"></div>
+  <div class="feuille" id="feuille" hidden></div>
+
+  <script src="donnees.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
