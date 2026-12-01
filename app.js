@@ -183,6 +183,8 @@
     `<p>${A.meta.mode === 'partage' ? 'Version partageable : les personnes vivantes n’apparaissent que par leur prénom.' : 'Version privée — ne pas diffuser.'}</p>`;
   if (A.meta.mode === 'partage') document.body.insertAdjacentHTML('afterbegin', '<div class="bandeau-partage">Version familiale partageable</div>');
 
+  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-vers]'); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.vers)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
   // ================================================================ ACCUEIL
   function pageAccueil() {
     const ancetres = A.personnes.filter((p) => p.generation);
@@ -221,7 +223,7 @@
         <div class="chiffre"><b>${A.personnes.length}</b><span>personnes</span></div>
         <div class="chiffre"><b>${maxGen}</b><span>générations d’ancêtres</span></div>
         ${plusAncien ? `<div class="chiffre"><b>${anneeNaiss(plusAncien)}</b><span>naissance la plus ancienne<br><a href="#/personne/${plusAncien.id}">${h(nomAffiche(plusAncien))}</a></span></div>` : ''}
-        <div class="chiffre"><b>${A.meta.origines ? A.meta.origines.nb_pays : Object.keys(pays).length}</b><span>pays d’origine<br><a href="#/" onclick="event.preventDefault();document.getElementById('origines')?.scrollIntoView({behavior:'smooth'})">Les pourcentages</a></span></div>
+        <div class="chiffre"><b>${A.meta.origines ? A.meta.origines.nb_pays : Object.keys(pays).length}</b><span>pays d’origine<br><a href="#/" data-vers="origines">Les pourcentages</a></span></div>
         <div class="chiffre"><b>${new Set(A.personnes.flatMap((p) => (p.documents || []).map((d) => d.fichier))).size}</b><span>documents d’archives<br><a href="#/galerie">Les voir</a></span></div>
         ${photos.size ? `<div class="chiffre"><b>${photos.size}</b><span>photo${photos.size > 1 ? 's' : ''}</span></div>` : ''}
       </div>
