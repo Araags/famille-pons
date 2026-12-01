@@ -726,6 +726,17 @@
       appliquer();
     }
     lisible();
+    // Mise en évidence d'une région : cadrer la vue sur les cases concernées (toutes visibles si possible, sinon centrées)
+    const enEvidence = noeuds.filter((n) => evidence.has(n.p.id));
+    if (enEvidence.length) {
+      const x1 = Math.min(...enEvidence.map((n) => n.x)), x2 = Math.max(...enEvidence.map((n) => n.x)) + W;
+      const y1 = Math.min(...enEvidence.map((n) => n.yy)), y2 = Math.max(...enEvidence.map((n) => n.yy)) + H;
+      const zw = zone.clientWidth, zh = zone.clientHeight;
+      t.k = Math.min(1, Math.max(0.3, Math.min((zw - 60) / (x2 - x1), (zh - 60) / (y2 - y1))));
+      t.x = zw / 2 - ((x1 + x2) / 2) * t.k;
+      t.y = zh / 2 - ((y1 + y2) / 2) * t.k;
+      appliquer();
+    }
     main.querySelectorAll('[data-z]').forEach((b) => b.onclick = () => (b.dataset.z === 'in' ? zoomer(1.25) : b.dataset.z === 'out' ? zoomer(0.8) : ajuster()));
     main.querySelector('[data-z="fit"]').setAttribute('aria-label', 'Vue d’ensemble');
     zone.addEventListener('wheel', (e) => { e.preventDefault(); const r0 = zone.getBoundingClientRect(); zoomer(e.deltaY < 0 ? 1.12 : 0.89, e.clientX - r0.left, e.clientY - r0.top); }, { passive: false });
