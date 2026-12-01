@@ -264,14 +264,14 @@
 
       ${A.meta.origines ? `
       <h2 id="origines">Nos origines : ${A.meta.origines.nb_pays} pays</h2>
-      <p class="intro-section">D’où viennent les enfants de ${h(prenomsDe(pere(racine) || racine).split(' ')[0])} et de ${h(prenomsDe(mere(racine) || racine).split(' ')[0])} (${h(prenomsDe(racine).split(' ')[0])}, son frère et sa sœur), d’après le lieu de naissance des plus anciens ancêtres connus de chaque lignée.</p>
+      <p class="intro-section">Touchez un pays ou une région pour voir ses ancêtres dans l’arbre. D’où viennent les enfants de ${h(prenomsDe(pere(racine) || racine).split(' ')[0])} et de ${h(prenomsDe(mere(racine) || racine).split(' ')[0])} (${h(prenomsDe(racine).split(' ')[0])}, son frère et sa sœur), d’après le lieu de naissance des plus anciens ancêtres connus de chaque lignée.</p>
       <div class="origines-barres">
         ${A.meta.origines.liste.map((o) => `
           <div class="origine-ligne${o.a_retrouver ? ' a-retrouver' : ''}">
-            <div class="origine-nom">${h(o.pays)}</div>
+            <div class="origine-nom"><a href="#/arbre/${RACINE}?g=99&f=0&ou=${encodeURIComponent(o.pays)}" title="Voir ces ancêtres dans l’arbre">${h(o.pays)}</a></div>
             <div class="origine-barre" role="img" aria-label="${h(o.pays)} : ${String(o.pct).replace('.', ',')} %"><span style="width:${Math.max(o.pct, 1.5)}%"></span></div>
             <div class="origine-pct">${String(o.pct).replace('.', ',')} %</div>
-            <div class="origine-regions">${o.regions.map((r) => `<span>${h(r.nom)}${o.regions.length > 1 ? ` <b>${String(r.pct).replace('.', ',')} %</b>` : ''}</span>`).join('')}</div>
+            <div class="origine-regions">${o.regions.map((r) => `<a href="#/arbre/${RACINE}?g=99&f=0&ou=${encodeURIComponent(o.pays + '|' + r.nom)}" title="Voir ces ancêtres dans l’arbre">${h(r.nom)}${o.regions.length > 1 ? ` <b>${String(r.pct).replace('.', ',')} %</b>` : ''}</a>`).join('')}</div>
           </div>`).join('')}
       </div>
       <details class="origines-detail"><summary>Comment c’est calculé, et les plus anciens ancêtres de chaque pays</summary>
@@ -578,7 +578,11 @@
     const nbGen = Number(r.params.get('g')) || 4; // nombre de générations affichées (99 = toutes)
     // frères et sœurs de chaque ancêtre, sous sa case (vue des ancêtres ; affichés par défaut)
     const avecFratrie = vue === 'asc' && r.params.get('f') !== '0';
-    const lienArbre = (id, v = vue, g = nbGen, f = avecFratrie) => `#/arbre/${id}?vue=${v}${g !== 4 ? '&g=' + g : ''}${v === 'asc' && !f ? '&f=0' : ''}`;
+    // mise en évidence des ancêtres d'un pays ou d'une région (?ou=France ou ?ou=France|Provence)
+    const ou = r.params.get('ou') || '';
+    const [ouPays, ouRegion] = ou.split('|');
+    const evidence = new Set(ou && A.meta.origines ? A.meta.origines.liste.filter((o) => o.pays === ouPays).flatMap((o) => o.regions.filter((x) => !ouRegion || x.nom === ouRegion).flatMap((x) => x.personnes || [])) : []);
+    const lienArbre = (id, v = vue, g = nbGen, f = avecFratrie, o = ou) => `#/arbre/${id}?vue=${v}${g !== 4 ? '&g=' + g : ''}${v === 'asc' && !f ? '&f=0' : ''}${o ? '&ou=' + encodeURIComponent(o) : ''}`;
     document.title = `Arbre de ${nomAffiche(centre)} — ${A.meta.titre}`;
     main.innerHTML = `
       <div class="page-arbre">
@@ -600,6 +604,7 @@
             ${[...A.personnes].sort((a, b) => nomAffiche(a).localeCompare(nomAffiche(b), 'fr')).map((p) => `<option value="${p.id}">${h(nomAffiche(p))}${periode(p) ? ' (' + h(periode(p)) + ')' : ''}</option>`).join('')}
           </select>
         </div>
+        ${ou ? `<div class="arbre-evidence"><span><b>${evidence.size}</b> ancêtre${evidence.size > 1 ? 's' : ''} en évidence : <b>${h(ouRegion || ouPays)}</b>${ouRegion && ouPays !== 'À retrouver' ? ' (' + h(ouPays) + ')' : ''}</span><a href="${lienArbre(centre.id, vue, nbGen, avecFratrie, '')}">Tout afficher</a><a href="#/" data-retour-origines>Retour aux origines</a></div>` : ''}
         <div class="arbre-zone" id="zone">
           <svg id="svg-arbre" role="img" aria-label="Arbre généalogique"><g id="monde"></g></svg>
           <div class="zoom">
@@ -668,7 +673,7 @@
       const b = BR.get(p.branche);
       const coul = b ? getComputedStyle(document.documentElement).getPropertyValue(b.couleur.slice(4, -1)).trim() : '#cdbfae';
       const conj = n.conj && n.conj.length ? '∞ ' + n.conj.map((c) => prenomsDe(c).split(' ')[0] + ' ' + cap(nomDe(c).toLowerCase())).join(', ') : '';
-      svgTxt += `<g class="noeud${p.id === centre.id ? ' racine' : ''}${lienDouteux(p) ? ' douteux' : ''}" transform="translate(${n.x},${n.yy})" data-id="${p.id}" tabindex="0" role="button" aria-label="${h(nomAffiche(p))} ${h(periode(p))}">
+      svgTxt += `<g class="noeud${p.id === centre.id ? ' racine' : ''}${lienDouteux(p) ? ' douteux' : ''}${ou ? (evidence.has(p.id) ? ' en-evidence' : ' estompe') : ''}" transform="translate(${n.x},${n.yy})" data-id="${p.id}" tabindex="0" role="button" aria-label="${h(nomAffiche(p))} ${h(periode(p))}">
         <rect class="boite" width="${W}" height="${H}" rx="12"/>
         <rect x="0" y="10" width="4" height="${H - 20}" rx="2" fill="${coul}"/>
         ${f ? `<image href="${h(f)}" x="13" y="16" width="54" height="54" clip-path="url(#clip-med)" preserveAspectRatio="xMidYMid slice"/>`
@@ -686,7 +691,7 @@
         svgTxt += `<path class="lien-fratrie" d="M${xl},${n.yy + H} V${centres.at(-1)}${centres.map((c) => ` M${xl},${c} H${n.x + 22}`).join('')}"/>`;
         n.fratrie.forEach((s, i) => {
           const nomS = `${prenomsDe(s)} ${cap(nomDe(s).toLowerCase())}`.trim();
-          svgTxt += `<g class="noeud mini${lienDouteux(s) ? ' douteux' : ''}" transform="translate(${n.x + 22},${y0 + i * (H2 + G2)})" data-id="${s.id}" tabindex="0" role="button" aria-label="${h(libelleFratrie(n.p, s))} : ${h(nomAffiche(s))} ${h(periode(s))}">
+          svgTxt += `<g class="noeud mini${lienDouteux(s) ? ' douteux' : ''}${ou ? ' estompe' : ''}" transform="translate(${n.x + 22},${y0 + i * (H2 + G2)})" data-id="${s.id}" tabindex="0" role="button" aria-label="${h(libelleFratrie(n.p, s))} : ${h(nomAffiche(s))} ${h(periode(s))}">
             <rect class="boite" width="${W - 22}" height="${H2}" rx="9"/>
             <text class="n1" x="12" y="19">${h(coupe(nomS, 28))}</text>
             <text class="d" x="12" y="37">${h(libelleFratrie(n.p, s))}${periode(s) ? ' · ' + h(periode(s)) : ''}</text>
@@ -695,6 +700,7 @@
       }
     }
     g.innerHTML = svgTxt;
+    main.querySelector('[data-retour-origines]')?.addEventListener('click', (e) => { e.preventDefault(); location.hash = '#/'; setTimeout(() => document.getElementById('origines')?.scrollIntoView({ block: 'start' }), 80); });
 
     // ---- interactions : déplacement / zoom
     const zone = main.querySelector('#zone');
