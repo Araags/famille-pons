@@ -264,17 +264,20 @@
 
       ${A.meta.origines ? `
       <h2 id="origines">Nos origines : ${A.meta.origines.nb_pays} pays</h2>
-      <p class="intro-section">D’où viennent les enfants de ${h(prenomsDe(pere(racine) || racine).split(' ')[0])} et de ${h(prenomsDe(mere(racine) || racine).split(' ')[0])} (${h(prenomsDe(racine).split(' ')[0])}, son frère et sa sœur), d’après le pays de naissance des plus anciens ancêtres connus de chaque lignée. Chacun hérite de la moitié de chaque parent, du quart de chaque grand-parent, et ainsi de suite.</p>
+      <p class="intro-section">D’où viennent les enfants de ${h(prenomsDe(pere(racine) || racine).split(' ')[0])} et de ${h(prenomsDe(mere(racine) || racine).split(' ')[0])} (${h(prenomsDe(racine).split(' ')[0])}, son frère et sa sœur), d’après le lieu de naissance des plus anciens ancêtres connus de chaque lignée.</p>
       <div class="origines-barres">
         ${A.meta.origines.liste.map((o) => `
-          <div class="origine-ligne">
+          <div class="origine-ligne${o.a_retrouver ? ' a-retrouver' : ''}">
             <div class="origine-nom">${h(o.pays)}</div>
             <div class="origine-barre" role="img" aria-label="${h(o.pays)} : ${String(o.pct).replace('.', ',')} %"><span style="width:${Math.max(o.pct, 1.5)}%"></span></div>
             <div class="origine-pct">${String(o.pct).replace('.', ',')} %</div>
-            ${o.lignees.length ? `<div class="origine-qui">Par exemple : ${o.lignees.map((id) => P.get(id)).filter(Boolean).map((x) => `<a href="#/personne/${x.id}">${h(nomAffiche(x))}</a>`).join(', ')}</div>` : ''}
+            <div class="origine-regions">${o.regions.map((r) => `<span>${h(r.nom)}${o.regions.length > 1 ? ` <b>${String(r.pct).replace('.', ',')} %</b>` : ''}</span>`).join('')}</div>
           </div>`).join('')}
       </div>
-      <p class="note-origines">Pays d’aujourd’hui. Quand une lignée s’arrête, sa part revient au pays où vivait le plus ancien ancêtre connu : par exemple, la lignée Pons s’arrête pour l’instant au grand-père né en Algérie, dont on ignore encore les parents. Ces chiffres changeront avec les recherches.</p>
+      <details class="origines-detail"><summary>Comment c’est calculé, et les plus anciens ancêtres de chaque pays</summary>
+        <p>Chacun hérite de la moitié de chaque parent, du quart de chaque grand-parent, et ainsi de suite. Quand une lignée s’arrête, sa part va au lieu de naissance du plus ancien ancêtre connu (pays d’aujourd’hui). Une lignée qui s’arrête en Algérie n’est pas comptée comme une origine : les ancêtres y étaient des Français ou des Européens installés là, et leur origine reste « à retrouver » tant que leurs parents ne sont pas connus. Ces chiffres changeront avec les recherches.</p>
+        <ul>${A.meta.origines.liste.filter((o) => o.lignees.length).map((o) => `<li><b>${h(o.pays)}</b> : ${o.lignees.map((id) => P.get(id)).filter(Boolean).map((x) => `<a href="#/personne/${x.id}">${h(nomAffiche(x))}</a>`).join(', ')}</li>`).join('')}</ul>
+      </details>
       ` : `
       <h2>Pays d’origine des ancêtres</h2>
       <div class="origines">${Object.entries(pays).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="puce">${h(k)} · ${v}</span>`).join('')}</div>`}

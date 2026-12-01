@@ -545,12 +545,18 @@ h2[id] { scroll-margin-top: calc(var(--entete) + 64px); }
 .noeud.douteux rect.boite { stroke: #b5452b; stroke-dasharray: 6 4; stroke-width: 1.6; }
 
 /* Origines par pays (accueil) */
-.origines-barres { display: grid; gap: .9rem; margin: 1rem 0 .5rem; max-width: 46rem; }
-.origine-ligne { display: grid; grid-template-columns: 8.5rem 1fr 4.5rem; align-items: center; gap: .3rem .8rem; }
+.origines-barres { display: grid; gap: 1.1rem; margin: 1rem 0 .8rem; max-width: 46rem; }
+.origine-ligne { display: grid; grid-template-columns: 8.5rem 1fr 4.5rem; align-items: center; gap: .35rem .8rem; }
 .origine-nom { font-weight: 600; font-size: 1.05rem; }
 .origine-barre { background: var(--accent-doux); border-radius: 999px; height: 1.1rem; overflow: hidden; }
 .origine-barre span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
 .origine-pct { font-weight: 700; font-size: 1.1rem; text-align: right; font-variant-numeric: tabular-nums; }
-.origine-qui { grid-column: 1 / -1; font-size: .9rem; color: var(--encre-3); margin-top: -.2rem; }
-.note-origines { font-size: .9rem; color: var(--encre-3); max-width: 46em; }
-@media (max-width: 560px) { .origine-ligne { grid-template-columns: 6.5rem 1fr 3.8rem; } }
+.origine-regions { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: .3rem .4rem; }
+.origine-regions span { font-size: .85rem; color: var(--encre-2); background: var(--surface-2, #f1ebe4); border-radius: 999px; padding: .1rem .6rem; }
+.origine-regions b { font-weight: 600; color: var(--encre); font-variant-numeric: tabular-nums; }
+.origine-ligne.a-retrouver .origine-nom, .origine-ligne.a-retrouver .origine-pct { color: var(--encre-3); font-weight: 600; }
+.origine-ligne.a-retrouver .origine-barre span { background: repeating-linear-gradient(135deg, #b9aea3 0 6px, #d3cac1 6px 12px); }
+.origines-detail { max-width: 46rem; font-size: .92rem; color: var(--encre-2); }
+.origines-detail summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.origines-detail li { margin: .3rem 0; }
+@media (max-width: 560px) { .origine-ligne { grid-template-columns: 6.5rem 1fr 3.8rem; } .origine-regions { grid-column: 1 / -1; } }
