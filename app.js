@@ -113,6 +113,16 @@
     const f = portrait(p);
     return `<span class="medaillon ${cls}">${f ? `<img src="${h(f)}" alt="" loading="lazy">` : h(initiales(p))}</span>`;
   }
+  // Preuve du lien avec les parents (data/filiations.json)
+  const TEXTE_FILIATION = {
+    'prouvée': '✔ Lien avec les parents prouvé par un acte',
+    'probable': '≈ Lien avec les parents probable (index ou relevé d’acte, acte pas encore lu)',
+    'famille': '✔ Lien connu de la famille',
+    'arbre': '⚠ Lien non vérifié : seulement des arbres en ligne',
+    'non prouvée': '⚠ Lien non vérifié : seulement l’arbre MyHeritage',
+  };
+  const slugStatut = (s) => (s === 'non prouvée' ? 'non-prouvee' : s === 'prouvée' ? 'prouvee' : s || '');
+  const lienDouteux = (p) => p?.filiation && ['non prouvée', 'arbre'].includes(p.filiation.statut);
   function cartePersonne(p, detail) {
     if (!p) return '';
     const d = detail ?? periode(p);
@@ -266,6 +276,7 @@
       <div class="legende-confiance">
         ${['confirmé', 'probable', 'hypothèse'].map((c) => `<span>${puceConfiance(c)} ${h(LIB_CONF[c].split(':')[1])}</span>`).join('<br>')}
       </div>
+      <p>Chaque lien parent-enfant est aussi vérifié : sur chaque fiche, sous « Parents », on lit la preuve de ce lien (acte lu, index, souvenir de la famille). Dans l’arbre, une case <strong>entourée de pointillés rouges</strong> signale un lien qui ne repose encore que sur l’arbre MyHeritage ou sur des arbres en ligne : il reste à prouver.</p>
     </div>`;
   }
 
@@ -386,7 +397,7 @@
           ${p.nom_usage && norm(p.nom_usage) !== norm(nomDe(p)) ? `<p class="nee">Nom d’usage : ${h(propre(p.nom_usage))}</p>` : ''}
           ${p.surnom ? `<p class="nee">Dit${accord(p, '', 'e')} « ${h(p.surnom)} »</p>` : ''}
           ${periode(p) ? `<p class="vie">${h(periode(p))}</p>` : ''}
-          <div class="etiquettes">${puceBranche(p)}${p.masque ? '<span class="puce">Personne vivante : informations réservées</span>' : ''}</div>
+          <div class="etiquettes">${puceBranche(p)}${p.masque ? '<span class="puce">Personne vivante : informations réservées</span>' : ''}${lienDouteux(p) ? '<a class="puce puce-douteux" href="#s-famille">Lien avec ses parents non vérifié</a>' : ''}</div>
           ${(p.signalement || []).length ? `<div class="signalement"><span class="signalement-titre">Signalement${p.signalement[0].date ? ' (' + p.signalement[0].date + ')' : ''}</span>${p.signalement.map((x) => `<p>${h(cap(x.texte))}</p>`).join('')}</div>` : ''}
           <div class="fiche-actions">
             <a class="bouton secondaire" href="#/arbre/${p.id}">${ICONES.arbre} ${p.generation || parentsIds(p).length ? 'Ses ancêtres' : 'Dans l’arbre'}</a>
@@ -457,6 +468,7 @@
         <aside aria-label="Famille">
           <h2 id="s-famille">Famille</h2>
           ${blocFamille('Parents', parents.map((x) => cartePersonne(x)))}
+          ${parents.length && p.filiation ? `<div class="filiation filiation-${slugStatut(p.filiation.statut)}"><strong>${h(TEXTE_FILIATION[p.filiation.statut] || '')}</strong>${p.filiation.preuve ? `<br>${h(p.filiation.preuve)}` : ''}</div>` : ''}
           ${blocFamille(conj.length > 1 ? 'Conjoints' : conj[0]?.c.statut === 'mariés' ? accord(p, 'Épouse', 'Époux') : accord(p, 'Compagne', 'Compagnon'), conj.map((x) => cartePersonne(x.p)))}
           ${blocFamille(`Enfants (${enf.length})`, enf.map((x) => cartePersonne(x)))}
           ${blocFamille(`Frères et sœurs (${fs.length})`, fs.map((x) => { const l = libelleFratrie(p, x); return cartePersonne(x, l.startsWith('Demi') ? l + (periode(x) ? ' · ' + periode(x) : '') : undefined); }))}
@@ -637,7 +649,7 @@
       const b = BR.get(p.branche);
       const coul = b ? getComputedStyle(document.documentElement).getPropertyValue(b.couleur.slice(4, -1)).trim() : '#cdbfae';
       const conj = n.conj && n.conj.length ? '∞ ' + n.conj.map((c) => prenomsDe(c).split(' ')[0] + ' ' + cap(nomDe(c).toLowerCase())).join(', ') : '';
-      svgTxt += `<g class="noeud${p.id === centre.id ? ' racine' : ''}" transform="translate(${n.x},${n.yy})" data-id="${p.id}" tabindex="0" role="button" aria-label="${h(nomAffiche(p))} ${h(periode(p))}">
+      svgTxt += `<g class="noeud${p.id === centre.id ? ' racine' : ''}${lienDouteux(p) ? ' douteux' : ''}" transform="translate(${n.x},${n.yy})" data-id="${p.id}" tabindex="0" role="button" aria-label="${h(nomAffiche(p))} ${h(periode(p))}">
         <rect class="boite" width="${W}" height="${H}" rx="12"/>
         <rect x="0" y="10" width="4" height="${H - 20}" rx="2" fill="${coul}"/>
         ${f ? `<image href="${h(f)}" x="13" y="16" width="54" height="54" clip-path="url(#clip-med)" preserveAspectRatio="xMidYMid slice"/>`
@@ -655,7 +667,7 @@
         svgTxt += `<path class="lien-fratrie" d="M${xl},${n.yy + H} V${centres.at(-1)}${centres.map((c) => ` M${xl},${c} H${n.x + 22}`).join('')}"/>`;
         n.fratrie.forEach((s, i) => {
           const nomS = `${prenomsDe(s)} ${cap(nomDe(s).toLowerCase())}`.trim();
-          svgTxt += `<g class="noeud mini" transform="translate(${n.x + 22},${y0 + i * (H2 + G2)})" data-id="${s.id}" tabindex="0" role="button" aria-label="${h(libelleFratrie(n.p, s))} : ${h(nomAffiche(s))} ${h(periode(s))}">
+          svgTxt += `<g class="noeud mini${lienDouteux(s) ? ' douteux' : ''}" transform="translate(${n.x + 22},${y0 + i * (H2 + G2)})" data-id="${s.id}" tabindex="0" role="button" aria-label="${h(libelleFratrie(n.p, s))} : ${h(nomAffiche(s))} ${h(periode(s))}">
             <rect class="boite" width="${W - 22}" height="${H2}" rx="9"/>
             <text class="n1" x="12" y="19">${h(coupe(nomS, 28))}</text>
             <text class="d" x="12" y="37">${h(libelleFratrie(n.p, s))}${periode(s) ? ' · ' + h(periode(s)) : ''}</text>
