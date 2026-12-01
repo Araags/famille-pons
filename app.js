@@ -268,10 +268,10 @@
       <div class="origines-barres">
         ${A.meta.origines.liste.map((o) => `
           <div class="origine-ligne${o.a_retrouver ? ' a-retrouver' : ''}">
-            <div class="origine-nom"><a href="#/arbre/${RACINE}?g=99&f=0&ou=${encodeURIComponent(o.pays)}" title="Voir ces ancêtres dans l’arbre">${h(o.pays)}</a></div>
+            <div class="origine-nom"><a href="#/arbre/${RACINE}?g=99&f=0&ou=${encodeURIComponent(o.pays)}">${h(o.pays)}</a></div>
             <div class="origine-barre" role="img" aria-label="${h(o.pays)} : ${String(o.pct).replace('.', ',')} %"><span style="width:${Math.max(o.pct, 1.5)}%"></span></div>
             <div class="origine-pct">${String(o.pct).replace('.', ',')} %</div>
-            <div class="origine-regions">${o.regions.map((r) => `<a href="#/arbre/${RACINE}?g=99&f=0&ou=${encodeURIComponent(o.pays + '|' + r.nom)}" title="Voir ces ancêtres dans l’arbre">${h(r.nom)}${o.regions.length > 1 ? ` <b>${String(r.pct).replace('.', ',')} %</b>` : ''}</a>`).join('')}</div>
+            <div class="origine-regions">${o.regions.map((r) => `<a href="#/arbre/${RACINE}?g=99&f=0&ou=${encodeURIComponent(o.pays + '|' + r.nom)}">${h(r.nom)}${o.regions.length > 1 ? ` <b>${String(r.pct).replace('.', ',')} %</b>` : ''}</a>`).join('')}</div>
           </div>`).join('')}
       </div>
       <details class="origines-detail"><summary>Comment c’est calculé, et les plus anciens ancêtres de chaque pays</summary>
