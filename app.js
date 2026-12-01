@@ -221,7 +221,7 @@
         <div class="chiffre"><b>${A.personnes.length}</b><span>personnes</span></div>
         <div class="chiffre"><b>${maxGen}</b><span>générations d’ancêtres</span></div>
         ${plusAncien ? `<div class="chiffre"><b>${anneeNaiss(plusAncien)}</b><span>naissance la plus ancienne<br><a href="#/personne/${plusAncien.id}">${h(nomAffiche(plusAncien))}</a></span></div>` : ''}
-        <div class="chiffre"><b>${Object.keys(pays).length}</b><span>pays d’origine</span></div>
+        <div class="chiffre"><b>${A.meta.origines ? A.meta.origines.nb_pays : Object.keys(pays).length}</b><span>pays d’origine<br><a href="#/" onclick="event.preventDefault();document.getElementById('origines')?.scrollIntoView({behavior:'smooth'})">Les pourcentages</a></span></div>
         <div class="chiffre"><b>${new Set(A.personnes.flatMap((p) => (p.documents || []).map((d) => d.fichier))).size}</b><span>documents d’archives<br><a href="#/galerie">Les voir</a></span></div>
         ${photos.size ? `<div class="chiffre"><b>${photos.size}</b><span>photo${photos.size > 1 ? 's' : ''}</span></div>` : ''}
       </div>
@@ -260,8 +260,22 @@
         }).join('')}
       </div>
 
+      ${A.meta.origines ? `
+      <h2 id="origines">Nos origines : ${A.meta.origines.nb_pays} pays</h2>
+      <p class="intro-section">D’où viennent les enfants de ${h(prenomsDe(pere(racine) || racine).split(' ')[0])} et de ${h(prenomsDe(mere(racine) || racine).split(' ')[0])} (${h(prenomsDe(racine).split(' ')[0])}, son frère et sa sœur), d’après le pays de naissance des plus anciens ancêtres connus de chaque lignée. Chacun hérite de la moitié de chaque parent, du quart de chaque grand-parent, et ainsi de suite.</p>
+      <div class="origines-barres">
+        ${A.meta.origines.liste.map((o) => `
+          <div class="origine-ligne">
+            <div class="origine-nom">${h(o.pays)}</div>
+            <div class="origine-barre" role="img" aria-label="${h(o.pays)} : ${String(o.pct).replace('.', ',')} %"><span style="width:${Math.max(o.pct, 1.5)}%"></span></div>
+            <div class="origine-pct">${String(o.pct).replace('.', ',')} %</div>
+            ${o.lignees.length ? `<div class="origine-qui">Par exemple : ${o.lignees.map((id) => P.get(id)).filter(Boolean).map((x) => `<a href="#/personne/${x.id}">${h(nomAffiche(x))}</a>`).join(', ')}</div>` : ''}
+          </div>`).join('')}
+      </div>
+      <p class="note-origines">Pays d’aujourd’hui. Quand une lignée s’arrête, sa part revient au pays où vivait le plus ancien ancêtre connu : par exemple, la lignée Pons s’arrête pour l’instant au grand-père né en Algérie, dont on ignore encore les parents. Ces chiffres changeront avec les recherches.</p>
+      ` : `
       <h2>Pays d’origine des ancêtres</h2>
-      <div class="origines">${Object.entries(pays).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="puce">${h(k)} · ${v}</span>`).join('')}</div>
+      <div class="origines">${Object.entries(pays).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="puce">${h(k)} · ${v}</span>`).join('')}</div>`}
 
       <h2>La famille proche</h2>
       <div class="grille-personnes">

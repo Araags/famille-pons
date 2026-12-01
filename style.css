@@ -543,3 +543,14 @@ h2[id] { scroll-margin-top: calc(var(--entete) + 64px); }
 .filiation-non-prouvee, .filiation-arbre { border-left: 4px solid #b5452b; background: #fbeee8; }
 .puce-douteux { background: #fbeee8; color: #8a3020; border: 1px dashed #b5452b; text-decoration: none; }
 .noeud.douteux rect.boite { stroke: #b5452b; stroke-dasharray: 6 4; stroke-width: 1.6; }
+
+/* Origines par pays (accueil) */
+.origines-barres { display: grid; gap: .9rem; margin: 1rem 0 .5rem; max-width: 46rem; }
+.origine-ligne { display: grid; grid-template-columns: 8.5rem 1fr 4.5rem; align-items: center; gap: .3rem .8rem; }
+.origine-nom { font-weight: 600; font-size: 1.05rem; }
+.origine-barre { background: var(--accent-doux); border-radius: 999px; height: 1.1rem; overflow: hidden; }
+.origine-barre span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.origine-pct { font-weight: 700; font-size: 1.1rem; text-align: right; font-variant-numeric: tabular-nums; }
+.origine-qui { grid-column: 1 / -1; font-size: .9rem; color: var(--encre-3); margin-top: -.2rem; }
+.note-origines { font-size: .9rem; color: var(--encre-3); max-width: 46em; }
+@media (max-width: 560px) { .origine-ligne { grid-template-columns: 6.5rem 1fr 3.8rem; } }
