@@ -228,20 +228,6 @@
         ${photos.size ? `<div class="chiffre"><b>${photos.size}</b><span>photo${photos.size > 1 ? 's' : ''}</span></div>` : ''}
       </div>
 
-      ${(A.meta.nouveautes || []).length ? `
-      <h2>Dernières découvertes</h2>
-      <p class="intro-section">Les derniers documents retrouvés dans les archives. Touchez-en un pour lire l’acte et son histoire.</p>
-      <div class="nouveautes">
-        ${A.meta.nouveautes.map((n) => {
-          const p = P.get(n.personne);
-          if (!p) return '';
-          return `<a class="nouveaute" href="#/personne/${p.id}">
-            <img src="${h(n.fichier)}" alt="" loading="lazy">
-            <span class="nouveaute-texte"><b>${h(n.titre)}</b><span>Sur la fiche de ${h(nomAffiche(p))}${n.trouve_le ? ` · trouvé le ${h(dateFr({ iso: n.trouve_le }))}` : ''}</span></span>
-          </a>`;
-        }).join('')}
-      </div>` : ''}
-
       <h2>Les branches de la famille</h2>
       <div class="branches">
         ${A.branches.filter((b) => b.id !== 'proche').map((b) => {
@@ -282,11 +268,19 @@
       <h2>Pays d’origine des ancêtres</h2>
       <div class="origines">${Object.entries(pays).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="puce">${h(k)} · ${v}</span>`).join('')}</div>`}
 
-      <h2>La famille proche</h2>
-      <div class="grille-personnes">
-        ${[racine, pere(racine), mere(racine), ...parentsIds(pere(racine)).map((i) => P.get(i)), ...parentsIds(mere(racine)).map((i) => P.get(i))]
-          .filter(Boolean).map((p) => cartePersonne(p, [relation(p) || 'C’est ' + prenomsDe(p).split(' ')[0], periode(p)].filter(Boolean).join(' · '))).join('')}
-      </div>
+      ${(A.meta.nouveautes || []).length ? `
+      <h2>Dernières découvertes</h2>
+      <p class="intro-section">Les derniers documents retrouvés dans les archives. Touchez-en un pour lire l’acte et son histoire.</p>
+      <div class="nouveautes">
+        ${A.meta.nouveautes.map((n) => {
+          const p = P.get(n.personne);
+          if (!p) return '';
+          return `<a class="nouveaute" href="#/personne/${p.id}">
+            <img src="${h(n.fichier)}" alt="" loading="lazy">
+            <span class="nouveaute-texte"><b>${h(n.titre)}</b><span>Sur la fiche de ${h(nomAffiche(p))}${n.trouve_le ? ` · trouvé le ${h(dateFr({ iso: n.trouve_le }))}` : ''}</span></span>
+          </a>`;
+        }).join('')}
+      </div>` : ''}
 
       ${(A.questions || []).length ? `<div class="appel-questions"><p><strong>${A.questions.length} questions</strong> attendent vos souvenirs.</p><a class="bouton" href="#/questions">Répondre aux questions</a></div>` : ''}
 
