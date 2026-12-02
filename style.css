@@ -632,3 +632,24 @@ h2[id] { scroll-margin-top: calc(var(--entete) + 64px); }
 .retour-sommaire[hidden] { display: none; }
 @media (max-width: 820px) { .retour-sommaire { bottom: calc(84px + env(safe-area-inset-bottom)); } }
 .sommaire-histoire { scroll-margin-top: calc(var(--entete) + 12px); }
+
+/* Récits : plusieurs documents à la suite → bande défilante ; images cliquables */
+.galerie-recit { margin: 1.4rem 0; }
+.galerie-piste { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+.galerie-piste .illustration { flex: 0 0 calc(50% - 6px); margin: 0; scroll-snap-align: start; }
+.galerie-piste .illustration img { max-height: 240px; }
+.galerie-piste .illustration figcaption { font-size: .85rem; }
+.galerie-aide { margin: .3rem 0 0; font-size: .85rem; color: var(--encre-3); }
+.recit .illustration img { cursor: zoom-in; }
+@media (max-width: 700px) {
+  .galerie-piste { margin-right: -16px; padding-right: 16px; }
+  .galerie-piste .illustration { flex-basis: 78%; }
+  .galerie-piste .illustration img { max-height: 200px; }
+  .recit > .illustration img { max-height: 280px; }
+}
+/* la colonne du récit ne doit pas s'élargir à cause de la bande de documents */
+.fiche-corps > * { min-width: 0; }
+@media (max-width: 960px) { .fiche-corps { grid-template-columns: minmax(0, 1fr); } }
+.galerie-recit, .galerie-piste { max-width: 100%; min-width: 0; }
+.recit p, .recit li, .recit figcaption, .recit aside { overflow-wrap: anywhere; }
+.encart li, .encart p, .sources-liste li { overflow-wrap: anywhere; }

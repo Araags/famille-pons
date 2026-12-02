@@ -318,6 +318,7 @@
       lien.addEventListener('click', (e) => { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
       li.appendChild(lien); ol.appendChild(li);
     });
+    brancherIllustrations(main.querySelector('.recit-histoire'));
     // bouton flottant « Sommaire » : apparaît une fois le sommaire dépassé (page très longue sur téléphone)
     const som = main.querySelector('.sommaire-histoire');
     const btn = document.createElement('button');
@@ -517,6 +518,15 @@
     brancherFormulaires(main);
     main.querySelectorAll('[data-doc]').forEach((b) => b.addEventListener('click', () => ouvrirVisionneuse(p.documents.filter((d) => /.(jpe?g|png|webp|gif)$/i.test(d.fichier || '')).map((d) => ({ fichier: d.fichier, legende: d.titre, personnes: [p.id] })), p.documents.filter((d, j) => j < Number(b.dataset.doc) && /.(jpe?g|png|webp|gif)$/i.test(d.fichier || '')).length)));
     main.querySelectorAll('.sommaire a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+    brancherIllustrations(main.querySelector('.recit'), [p.id]);
+  }
+
+  /** Images des récits : un toucher ouvre la visionneuse, avec toutes les images du récit à la suite */
+  function brancherIllustrations(racine, personnes = []) {
+    if (!racine) return;
+    const figs = [...racine.querySelectorAll('figure.illustration')];
+    const liste = figs.map((f) => ({ fichier: f.querySelector('img').getAttribute('src'), legende: f.querySelector('figcaption')?.textContent || '', personnes }));
+    figs.forEach((f, i) => f.querySelector('img').addEventListener('click', () => ouvrirVisionneuse(liste, i)));
   }
 
   // ================================================================ VISIONNEUSE
