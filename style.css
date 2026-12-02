@@ -574,3 +574,4 @@ h2[id] { scroll-margin-top: calc(var(--entete) + 64px); }
 
 /* Accueil : deux photos choisies */
 .heros-collage.duo { grid-template-columns: repeat(2, 1fr); }
+.heros-collage img[src*="accueil_anniversaire"] { object-position: 38% 50%; }
