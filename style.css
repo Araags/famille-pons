@@ -447,7 +447,7 @@ h2[id] { scroll-margin-top: calc(var(--entete) + 64px); }
 .signalement-titre { display: block; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-fonce); }
 .signalement p { margin: .2rem 0 0; }
 .documents { display: grid; gap: 18px; }
-.document { display: grid; grid-template-columns: minmax(200px, 420px) 1fr; gap: 20px; background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 16px; }
+.document { display: grid; grid-template-columns: minmax(180px, 38%) 1fr; gap: 20px; background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 16px; }
 @media (max-width: 700px) { .document { grid-template-columns: 1fr; } }
 .document-image { position: relative; border: 1px solid var(--ligne); border-radius: 10px; overflow: hidden; padding: 0; background: var(--surface-2); cursor: zoom-in; align-self: start; }
 .document-image img { width: 100%; display: block; }
