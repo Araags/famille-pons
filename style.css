@@ -575,3 +575,10 @@ h2[id] { scroll-margin-top: calc(var(--entete) + 64px); }
 /* Accueil : deux photos choisies */
 .heros-collage.duo { grid-template-columns: repeat(2, 1fr); }
 .heros-collage img[src*="accueil_anniversaire"] { object-position: 38% 50%; }
+
+/* Accueil : photos choisies. Les photos en largeur sont montrées entières, la photo en hauteur occupe la colonne de gauche. */
+.heros-collage.choisies { grid-template-columns: 1fr 1.25fr; align-items: stretch; }
+.heros-collage.choisies figure { aspect-ratio: auto; transform: none; }
+.heros-collage.choisies figure.portrait { grid-row: span 2; }
+.heros-collage.choisies figure.portrait img { height: 100%; object-fit: cover; }
+.heros-collage.choisies figure.paysage img { height: auto; display: block; object-fit: contain; }
