@@ -438,8 +438,8 @@
 
       ${p.masque ? '' : `<nav class="sommaire" aria-label="Sur cette fiche">
         <a href="#s-essentiel">L’essentiel</a>
-        ${(p.documents || []).length ? `<a href="#s-documents" class="fort">Documents (${p.documents.length})</a>` : ''}
         <a href="#s-histoire">Son histoire</a>
+        ${(p.documents || []).length ? `<a href="#s-documents" class="fort">Documents (${p.documents.length})</a>` : ''}
         ${photos.length ? `<a href="#s-photos">Photos (${photos.length})</a>` : ''}
         ${p.frise || vie.length > 1 ? `<a href="#s-vie">Sa vie en dates</a>` : ''}
         <a href="#s-sources">Sources</a>
@@ -450,6 +450,14 @@
           ${p.masque ? '' : `
           <h2 id="s-essentiel">L’essentiel</h2>
           ${ess.filter(Boolean).length ? `<ul class="essentiel">${ess.join('')}</ul>` : '<p class="vide">Aucune information pour l’instant.</p>'}
+
+
+          <h2 id="s-histoire">Son histoire</h2>
+          ${recit ? `<div class="recit">${recit}</div>` : `<p class="vide">Son histoire reste à écrire. Vous avez un souvenir, une photo, un document ? Ils trouveront leur place ici.</p>`}
+
+          ${(p.notes || []).length ? `<h3>Notes de l’arbre familial</h3>${p.notes.map((n) => `<div class="note-arbre">${h(n)}<span class="qui">Note de l’arbre MyHeritage — à confirmer</span></div>`).join('')}` : ''}
+
+          ${(p.anecdotes || []).length ? `<h2>Anecdotes</h2>${p.anecdotes.map((a) => `<div class="note-arbre">${h(a.texte)}<span class="qui">${h(a.source || '')} ${puceConfiance(a.confiance)}</span></div>`).join('')}` : ''}
 
           ${(p.documents || []).length ? `<h2 id="s-documents">Documents d’archives (${p.documents.length})</h2>
           <div class="documents">${p.documents.map((d, i) => `<article class="document">
@@ -463,13 +471,6 @@
               ${[].concat(d.notes || []).map((n) => `<p class="document-meta">${h(n)}</p>`).join('')}
             </div>
           </article>`).join('')}</div>` : ''}
-
-          <h2 id="s-histoire">Son histoire</h2>
-          ${recit ? `<div class="recit">${recit}</div>` : `<p class="vide">Son histoire reste à écrire. Vous avez un souvenir, une photo, un document ? Ils trouveront leur place ici.</p>`}
-
-          ${(p.notes || []).length ? `<h3>Notes de l’arbre familial</h3>${p.notes.map((n) => `<div class="note-arbre">${h(n)}<span class="qui">Note de l’arbre MyHeritage — à confirmer</span></div>`).join('')}` : ''}
-
-          ${(p.anecdotes || []).length ? `<h2>Anecdotes</h2>${p.anecdotes.map((a) => `<div class="note-arbre">${h(a.texte)}<span class="qui">${h(a.source || '')} ${puceConfiance(a.confiance)}</span></div>`).join('')}` : ''}
 
           ${p.frise ? `<h2 id="s-vie">Sa vie en dates</h2><div class="recit">${p.frise}</div>` : vie.length > 1 ? `<h2 id="s-vie">Sa vie en dates</h2>
           <ol class="frise-vie">${vie.map((v) => `<li class="${v.cls}"><span class="an">${v.an}</span>${h(v.texte)}${v.detail ? `<br><small>${h(v.detail)} — <a href="${h(v.source.url)}" target="_blank" rel="noopener">${h(v.source.titre)}</a></small>` : ''}</li>`).join('')}</ol>` : ''}
