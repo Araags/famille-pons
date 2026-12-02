@@ -459,7 +459,7 @@
               ${d.proprietaire && P.get(d.proprietaire) ? `<p class="document-meta">Document rattaché à la fiche de <a href="#/personne/${d.proprietaire}">${h(nomAffiche(P.get(d.proprietaire)))}</a>, qui concerne aussi ${h(prenomsDe(p))}.</p>` : ''}
               ${d.version_moderne ? `<h4>Ce que dit le document</h4><p>${h(d.version_moderne)}</p>` : ''}
               ${d.transcription ? `<details open><summary>Transcription exacte</summary><p class="transcription">${h(d.transcription)}</p></details>` : ''}
-              ${(d.notes || []).map((n) => `<p class="document-meta">${h(n)}</p>`).join('')}
+              ${[].concat(d.notes || []).map((n) => `<p class="document-meta">${h(n)}</p>`).join('')}
             </div>
           </article>`).join('')}</div>` : ''}
 
