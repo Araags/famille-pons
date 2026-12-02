@@ -222,7 +222,7 @@
       <div class="chiffres">
         <div class="chiffre"><b>${A.personnes.length}</b><span>personnes</span></div>
         <div class="chiffre"><b>${maxGen}</b><span>générations d’ancêtres</span></div>
-        ${plusAncien ? `<div class="chiffre"><b>${anneeNaiss(plusAncien)}</b><span>naissance la plus ancienne<br><a href="#/personne/${plusAncien.id}">${h(nomAffiche(plusAncien))}</a></span></div>` : ''}
+        ${plusAncien ? `<div class="chiffre"><b>${anneeNaiss(plusAncien)}</b><span>naissance la plus ancienne${(plusAncien.naissance || plusAncien.bapteme)?.date?.qualif === 'vers' ? ' (estimée)' : ''}<br><a href="#/personne/${plusAncien.id}">${h(nomAffiche(plusAncien))}</a></span></div>` : ''}
         <div class="chiffre"><b>${A.meta.origines ? A.meta.origines.nb_pays : Object.keys(pays).length}</b><span>pays d’origine<br><a href="#/" data-vers="origines">Les pourcentages</a></span></div>
         <div class="chiffre"><b>${new Set(A.personnes.flatMap((p) => (p.documents || []).map((d) => d.fichier))).size}</b><span>documents d’archives<br><a href="#/galerie">Les voir</a></span></div>
         ${photos.size ? `<div class="chiffre"><b>${photos.size}</b><span>photo${photos.size > 1 ? 's' : ''}</span></div>` : ''}
