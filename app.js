@@ -214,8 +214,8 @@
             <a class="bouton secondaire" href="#/carte">${ICONES.carte} Voir la carte</a>
           </div>
         </div>
-        <div class="heros-collage" aria-hidden="true">
-          ${collage.map((p) => `<figure><img src="${h(portrait(p))}" alt=""></figure>`).join('')}
+        <div class="heros-collage${(A.meta.photos_accueil || []).length === 2 ? ' duo' : ''}" aria-hidden="true">
+          ${(A.meta.photos_accueil || []).length ? A.meta.photos_accueil.map((f) => `<figure><img src="${h(f)}" alt=""></figure>`).join('') : collage.map((p) => `<figure><img src="${h(portrait(p))}" alt=""></figure>`).join('')}
         </div>
       </section>
 

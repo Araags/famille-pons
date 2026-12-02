@@ -571,3 +571,6 @@ h2[id] { scroll-margin-top: calc(var(--entete) + 64px); }
 .noeud.estompe { opacity: .32; }
 .noeud.estompe:hover, .noeud.estompe:focus { opacity: 1; }
 .noeud.en-evidence rect.boite { fill: #fff1b8; stroke: #c98a00; stroke-width: 3; }
+
+/* Accueil : deux photos choisies */
+.heros-collage.duo { grid-template-columns: repeat(2, 1fr); }
