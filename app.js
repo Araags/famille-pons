@@ -191,7 +191,7 @@
     const maxGen = Math.max(...ancetres.map((p) => p.generation));
     const datees = A.personnes.filter((p) => anneeNaiss(p));
     const cle = (p) => (p.naissance || p.bapteme)?.date?.iso || String(anneeNaiss(p));
-    const plusAncien = datees.filter((p) => p.generation).sort((a, b) => anneeNaiss(a) - anneeNaiss(b) || cle(b).length - cle(a).length)[0]; // à année égale : la date la plus précise
+    const plusAncien = datees.filter((p) => p.generation && !(p.naissance || p.bapteme)?.date?.qualif).sort((a, b) => anneeNaiss(a) - anneeNaiss(b) || cle(b).length - cle(a).length)[0]; // à année égale : la date la plus précise
     const pays = {};
     for (const p of ancetres) for (const l of new Set([p.naissance?.lieu, p.deces?.lieu].filter(Boolean).map((id) => lieu(id)?.pays).filter(Boolean))) pays[l] = (pays[l] || 0) + 1;
     const photos = new Set(A.personnes.flatMap((p) => (p.photos || []).filter((x) => !x.decoupe).map((x) => x.fichier)));
