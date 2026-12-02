@@ -441,9 +441,9 @@
         ${(p.documents || []).length ? `<a href="#s-documents" class="fort">Documents (${p.documents.length})</a>` : ''}
         <a href="#s-histoire">Son histoire</a>
         ${photos.length ? `<a href="#s-photos">Photos (${photos.length})</a>` : ''}
-        <a href="#s-vie">Sa vie en dates</a>
+        ${p.frise || vie.length > 1 ? `<a href="#s-vie">Sa vie en dates</a>` : ''}
         <a href="#s-sources">Sources</a>
-        <a href="#s-famille">Famille</a>
+        <a href="#s-famille" class="seulement-telephone">Famille</a>
       </nav>`}
       <div class="fiche-corps">
         <div>
@@ -471,7 +471,7 @@
 
           ${(p.anecdotes || []).length ? `<h2>Anecdotes</h2>${p.anecdotes.map((a) => `<div class="note-arbre">${h(a.texte)}<span class="qui">${h(a.source || '')} ${puceConfiance(a.confiance)}</span></div>`).join('')}` : ''}
 
-          ${vie.length > 1 ? `<h2 id="s-vie">Sa vie en dates</h2>
+          ${p.frise ? `<h2 id="s-vie">Sa vie en dates</h2><div class="recit">${p.frise}</div>` : vie.length > 1 ? `<h2 id="s-vie">Sa vie en dates</h2>
           <ol class="frise-vie">${vie.map((v) => `<li class="${v.cls}"><span class="an">${v.an}</span>${h(v.texte)}${v.detail ? `<br><small>${h(v.detail)} — <a href="${h(v.source.url)}" target="_blank" rel="noopener">${h(v.source.titre)}</a></small>` : ''}</li>`).join('')}</ol>` : ''}
 
           ${photos.length ? `<h2 id="s-photos">Photos</h2><div class="galerie-fiche">${photos.map((ph, i) => `<button class="vignette" data-photo="${i}"><img src="${h(ph.fichier)}" alt="${h(ph.legende || 'Photo de ' + nomAffiche(p))}" loading="lazy"></button>`).join('')}</div>` : ''}
