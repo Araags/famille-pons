@@ -17,8 +17,11 @@
   const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
   /** Nom propre : « MARIE ANNE » → « Marie Anne », « juan » → « Juan » (sans toucher « de », « del »…) */
-  const propre = (s) => String(s || '').toLowerCase().replace(/(^|[\s\-'’(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())
-    .replace(/\b(De|Del|Des|Du|La|Le|Dit|Dite|Y)\b/g, (m) => m.toLowerCase());
+  // majuscule après une apostrophe seulement après une lettre isolée (d’Artagnan), pas dans « aujourd’hui »
+  const propre = (s) => String(s || '').toLowerCase().replace(/(?<=^|[\s\-(]|(?<!\p{L})\p{L}['’])\p{L}/gu, (c) => c.toUpperCase())
+    .replace(/\b(De|Del|Des|Du|La|Le|Dit|Dite|Y)\b/g, (m) => m.toLowerCase())
+    .replace(/-(Sur|Sous|Lès|Lez|En|Aux)-/g, (m) => m.toLowerCase())
+    .replace(/\(Aujourd(['’])hui/g, '(aujourd$1hui');
 
   const nomAffiche = (p) => p ? [propre(p.prenoms), (p.nom_naissance || p.nom || '').toUpperCase()].filter(Boolean).join(' ') : '';
   const prenomsDe = (p) => propre(p?.prenoms || '');
@@ -280,7 +283,8 @@
             <span class="nouveaute-texte"><b>${h(n.titre)}</b><span>Sur la fiche de ${h(nomAffiche(p))}${n.trouve_le ? ` · trouvé le ${h(dateFr({ iso: n.trouve_le }))}` : ''}</span></span>
           </a>`;
         }).join('')}
-      </div>` : ''}
+      </div>
+      ${A.meta.nouveautes.length > 3 ? `<button type="button" class="bouton secondaire voir-nouveautes" onclick="this.previousElementSibling.classList.add('ouvert');this.remove()">Voir les ${A.meta.nouveautes.length - 3} autres découvertes</button>` : ''}` : ''}
 
       ${(A.questions || []).length ? `<div class="appel-questions"><p><strong>${A.questions.length} questions</strong> attendent vos souvenirs.</p><a class="bouton" href="#/questions">Répondre aux questions</a></div>` : ''}
 
@@ -314,6 +318,18 @@
       lien.addEventListener('click', (e) => { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
       li.appendChild(lien); ol.appendChild(li);
     });
+    // bouton flottant « Sommaire » : apparaît une fois le sommaire dépassé (page très longue sur téléphone)
+    const som = main.querySelector('.sommaire-histoire');
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'retour-sommaire'; btn.hidden = true;
+    btn.innerHTML = '<span aria-hidden="true">↑</span> Sommaire';
+    btn.addEventListener('click', () => som.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    main.querySelector('.page-histoire').appendChild(btn);
+    const suivre = () => {
+      if (!btn.isConnected) { window.removeEventListener('scroll', suivre); return; }
+      btn.hidden = som.getBoundingClientRect().bottom > 0;
+    };
+    window.addEventListener('scroll', suivre, { passive: true });
   }
 
   // ================================================================ FICHE PERSONNE
@@ -723,6 +739,15 @@
       const racineN = noeuds[0];
       t.x = largeur * t.k < zw ? (zw - largeur * t.k) / 2 : 24;
       t.y = zh / 2 - (racineN.yy + H / 2) * t.k;
+      // téléphone : cadrer la personne et ses parents (sinon les parents sortent de l'écran)
+      const cadre = noeuds.filter((n) => n.prof <= 1);
+      if (zw < 600 && cadre.length > 1) {
+        const x1 = Math.min(...cadre.map((n) => n.x)), x2 = Math.max(...cadre.map((n) => n.x)) + W;
+        const y1 = Math.min(...cadre.map((n) => n.yy)), y2 = Math.max(...cadre.map((n) => n.yy)) + H;
+        t.k = Math.min(0.9, Math.max(0.5, Math.min((zw - 32) / (x2 - x1), (zh - 32) / (y2 - y1))));
+        t.x = (x2 - x1) * t.k <= zw - 32 ? zw / 2 - ((x1 + x2) / 2) * t.k : 16 - x1 * t.k;
+        t.y = zh / 2 - ((y1 + y2) / 2) * t.k;
+      }
       appliquer();
     }
     lisible();
