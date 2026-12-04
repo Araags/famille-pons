@@ -655,3 +655,7 @@ h2[id] { scroll-margin-top: calc(var(--entete) + 64px); }
 .encart li, .encart p, .sources-liste li { overflow-wrap: anywhere; }
 /* « Famille » est déjà visible en haut à droite sur grand écran : l'onglet ne sert que sur téléphone (famille en bas de page) */
 @media (min-width: 961px) { .sommaire .seulement-telephone { display: none; } }
+.ecarts { margin: 1.5em 0; }
+.ecarts summary { cursor: pointer; font-size: 1.1em; padding: .4em 0; }
+.encart-ecart { background: #f3f1ec; border: 1px solid #ddd8cc; }
+.encart-ecart .resolution { font-style: italic; }

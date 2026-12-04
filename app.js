@@ -478,7 +478,8 @@
           ${photos.length ? `<h2 id="s-photos">Photos</h2><div class="galerie-fiche">${photos.map((ph, i) => `<button class="vignette" data-photo="${i}"><img src="${h(ph.fichier)}" alt="${h(ph.legende || 'Photo de ' + nomAffiche(p))}" loading="lazy"></button>`).join('')}</div>` : ''}
 
 
-          ${(p.conflits || []).length ? `<h2>Informations contradictoires</h2>${p.conflits.map((c) => `<div class="encart encart-conflit"><h3>${h(cap(c.champ))}</h3><p>${h(c.texte || '')}</p></div>`).join('')}` : ''}
+          ${(p.conflits || []).filter((c) => !c.resolu).length ? `<h2>Informations contradictoires</h2>${p.conflits.filter((c) => !c.resolu).map((c) => `<div class="encart encart-conflit"><h3>${h(cap(c.champ))}</h3><p>${h(c.texte || '')}</p></div>`).join('')}` : ''}
+          ${(p.conflits || []).some((c) => c.resolu) ? `<details class="ecarts"><summary>Écarts entre les sources, expliqués (${p.conflits.filter((c) => c.resolu).length})</summary>${p.conflits.filter((c) => c.resolu).map((c) => `<div class="encart encart-ecart"><h3>${h(cap(c.champ))}</h3><p>${h(c.texte || '')}</p>${c.resolution ? `<p class="resolution">${h(c.resolution.replace(/^Tri du [^:]+: /, 'Explication : '))}</p>` : ''}</div>`).join('')}</details>` : ''}
 
           ${(p.pistes || []).length ? `<h2>Pistes de recherche</h2><div class="encart encart-question"><p>Trouvées dans les archives, pas encore vérifiées :</p><ul>${p.pistes.map((x) => `<li>${h(x)}</li>`).join('')}</ul></div>` : ''}
 
