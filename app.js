@@ -299,13 +299,34 @@
 
 
   // ================================================================ HISTOIRE DE LA FAMILLE
-  function pageHistoire() {
+  function cartesBranches(sauf) {
+    const liste = (A.histoires || []).filter((b) => b.id !== sauf);
+    if (!liste.length) return '';
+    return `<nav class="branches-histoire" aria-label="Les branches de la famille">${liste.map((b) => `<a class="carte-branche" href="#/histoire/${h(b.id)}"><span class="branche-cote">${h(b.cote)}</span><strong>${h(b.titre)}</strong><span class="branche-familles">${h(b.familles)}</span><span class="branche-resume">${h(b.resume)}</span></a>`).join('')}</nav>`;
+  }
+  function pageBranche(b) {
+    document.title = b.titre + ' — ' + A.meta.titre;
+    main.innerHTML = `<div class="page page-histoire">
+      <p class="surtitre"><a href="#/histoire">← Notre histoire</a> · ${h(b.cote)}</p>
+      <h1>${h(b.titre)}</h1>
+      <p class="chapeau">${h(b.familles)}. ${h(b.resume)}</p>
+      <article class="recit recit-histoire">${b.html}</article>
+      <h2 class="titre-autres-branches">Les autres branches de la famille</h2>
+      ${cartesBranches(b.id)}
+      <p><a class="bouton secondaire" href="#/histoire">${ICONES.livre} Comment ces familles se sont rencontrées</a></p>
+    </div>`;
+    brancherIllustrations(main.querySelector('.recit-histoire'));
+  }
+  function pageHistoire(r) {
+    const branche = r && r.id ? (A.histoires || []).find((b) => b.id === r.id) : null;
+    if (branche) return pageBranche(branche);
     document.title = 'Notre histoire — ' + A.meta.titre;
     if (!A.histoire) { main.innerHTML = '<div class="page"><h1>Notre histoire</h1><p class="vide">Le récit de la famille reste à écrire.</p></div>'; return; }
     main.innerHTML = `<div class="page page-histoire">
       <p class="surtitre">Le grand récit</p>
       <h1>Notre histoire</h1>
       <p class="chapeau">Un douanier alsacien, un peintre du Médoc et un jardinier espagnol : comment trois familles que tout séparait ont fini par n’en faire qu’une.</p>
+      ${(A.histoires || []).length ? `<h2 class="titre-branches">Les branches de la famille</h2><p class="intro-section">Chaque famille a son propre récit. Touchez une carte pour le lire.</p>${cartesBranches(null)}<h2 class="titre-branches">Comment elles se sont rencontrées</h2>` : ''}
       <div class="sommaire-histoire" role="navigation" aria-label="Sommaire"><b>Sommaire</b><ul></ul></div>
       <article class="recit recit-histoire">${A.histoire}</article>
     </div>`;
