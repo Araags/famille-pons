@@ -260,6 +260,11 @@
             <div class="origine-nom"><a href="#/arbre/${RACINE}?g=99&f=0&ou=${encodeURIComponent(o.pays)}">${h(o.pays)}</a></div>
             <div class="origine-barre" role="img" aria-label="${h(o.pays)} : ${String(o.pct).replace('.', ',')} %"><span style="width:${Math.max(o.pct, 1.5)}%"></span></div>
             <div class="origine-pct">${String(o.pct).replace('.', ',')} %</div>
+            ${o.recul && o.recul.plus_ancien ? (() => {
+              const a = o.recul.plus_ancien; const x = P.get(a.id); const estime = a.qualif === 'vers' || a.qualif === 'estimé';
+              const ans = new Date().getFullYear() - a.annee; const duree = ans % 10 ? 'plus de ' + Math.floor(ans / 10) * 10 : ans;
+              return `<div class="origine-recul">Remonte ${estime ? 'à environ' : 'à'} <b>${a.annee}</b> : ${duree} ans, ${o.recul.generations} générations. Plus ancien ancêtre daté : ${x ? `<a href="#/personne/${x.id}">${h(nomAffiche(x))}</a>` : 'un ancêtre'}, ${a.bapteme ? (feminin(x) ? 'baptisée' : 'baptisé') : (feminin(x) ? 'née' : 'né')} ${estime ? 'vers' : a.qualif === 'avant' ? 'avant' : 'en'} ${a.annee}${estime ? ' (année estimée)' : ''} à ${h(a.lieu)}.</div>`;
+            })() : ''}
             <div class="origine-regions">${o.regions.map((r) => `<a href="#/arbre/${RACINE}?g=99&f=0&ou=${encodeURIComponent(o.pays + '|' + r.nom)}">${h(r.nom)}${o.regions.length > 1 ? ` <b>${String(r.pct).replace('.', ',')} %</b>` : ''}</a>`).join('')}</div>
           </div>`).join('')}
       </div>
