@@ -309,6 +309,49 @@
     if (!liste.length) return '';
     return `<nav class="branches-histoire" aria-label="Les branches de la famille">${liste.map((b) => `<a class="carte-branche" href="#/histoire/${h(b.id)}"><span class="branche-cote">${h(b.cote)}</span><strong>${h(b.titre)}</strong><span class="branche-familles">${h(b.familles)}</span><span class="branche-resume">${h(b.resume)}</span></a>`).join('')}</nav>`;
   }
+  // « Où nos branches se retrouvent » : chaque couple, depuis Yann jusqu'aux personnes par lesquelles une branche entre
+  // dans l'arbre (data/config.json → histoires[].entrees), avec l'année et le lieu de la rencontre (mariage, sinon naissance de l'enfant).
+  function schemaRencontres() {
+    const entree = new Map();
+    (A.histoires || []).forEach((b, i) => (b.entrees || []).forEach((id) => entree.set(id, { ...b, n: i })));
+    if (!entree.size) return '';
+    const liste = [];
+    const monter = (id, prof) => {
+      if (entree.has(id)) return null;
+      const p = P.get(id); const f = p?.parents?.[0];
+      const pere = f?.pere && P.get(f.pere); const mere = f?.mere && P.get(f.mere);
+      if (!pere || !mere) return null;
+      const r = { enfant: p, pere, mere, prof };
+      const c = (pere.conjoints || []).find((x) => x.id === mere.id);
+      const m = c?.mariage;
+      r.annee = annee(m) ?? anneeNaiss(p); r.lieu = lieu(m?.lieu || p.naissance?.lieu);
+      r.marie = !!m;
+      r.depPere = monter(pere.id, prof + 1); r.depMere = monter(mere.id, prof + 1);
+      liste.push(r); return r;
+    };
+    monter(RACINE, 0);
+    if (!liste.length) return '';
+    liste.sort((x, y) => y.prof - x.prof || (x.annee ?? 9999) - (y.annee ?? 9999));
+    liste.forEach((r, i) => { r.num = i + 1; });
+    const venue = (p, dep) => {
+      const b = entree.get(p.id);
+      const qui = `<a href="#/personne/${h(p.id)}">${h(nomAffiche(p))}</a>`;
+      if (b) return `<li class="venue">${qui}<a class="puce-branche puce-b${b.n % 8}" href="#/histoire/${h(b.id)}">${h(b.titre)}</a></li>`;
+      if (dep) return `<li class="venue">${qui}<a class="puce-rencontre" href="#rencontre-${dep.num}">issu${feminin(p) ? 'e' : ''} de la rencontre n° ${dep.num}${dep.annee ? ' (' + dep.annee + ')' : ''}</a></li>`;
+      return `<li class="venue">${qui}</li>`;
+    };
+    const cartes = liste.map((r) => {
+      const quand = [r.annee, r.lieu?.commune || (r.lieu?.nom || '').split(',')[0]].filter(Boolean).join(' · ');
+      return `<li class="rencontre" id="rencontre-${r.num}">
+        <p class="rencontre-quand"><span class="rencontre-num">${r.num}</span>${h(quand || 'Date et lieu à préciser')}${r.marie ? '' : (r.annee ? ' <small>(naissance de l’enfant)</small>' : '')}</p>
+        <ul class="rencontre-venues">${venue(r.pere, r.depPere)}${venue(r.mere, r.depMere)}</ul>
+        <p class="rencontre-enfant">→ ${r.enfant.id === RACINE ? '' : accord(r.enfant, 'leur fils ', 'leur fille ')}<a href="#/personne/${h(r.enfant.id)}">${h(nomAffiche(r.enfant))}</a></p>
+      </li>`;
+    }).join('');
+    return `<h2 class="titre-branches">Où nos branches se retrouvent</h2>
+      <p class="intro-section">Chaque carte est une rencontre : deux familles se rejoignent et un enfant naît. Les étiquettes de couleur mènent au récit de la branche, les numéros à la rencontre d’où vient chacun.</p>
+      <ol class="rencontres">${cartes}</ol>`;
+  }
   function pageBranche(b) {
     document.title = b.titre + ' — ' + A.meta.titre;
     main.innerHTML = `<div class="page page-histoire">
@@ -330,8 +373,8 @@
     main.innerHTML = `<div class="page page-histoire">
       <p class="surtitre">Le grand récit</p>
       <h1>Notre histoire</h1>
-      <p class="chapeau">Un douanier alsacien, un peintre du Médoc et un jardinier espagnol : comment trois familles que tout séparait ont fini par n’en faire qu’une.</p>
-      ${(A.histoires || []).length ? `<h2 class="titre-branches">Les branches de la famille</h2><p class="intro-section">Chaque famille a son propre récit. Touchez une carte pour le lire.</p>${cartesBranches(null)}<h2 class="titre-branches">Comment elles se sont rencontrées</h2>` : ''}
+      <p class="chapeau">Des Minorquins et des Espagnols d’Algérie, des Alsaciens, des marins du Médoc, des Niçois, des Provençaux, des Poitevins et des Languedociens : comment des familles que tout séparait ont fini par n’en faire qu’une.</p>
+      ${(A.histoires || []).length ? `<h2 class="titre-branches">Les branches de la famille</h2><p class="intro-section">Chaque famille a son propre récit. Touchez une carte pour le lire.</p>${cartesBranches(null)}${schemaRencontres()}<h2 class="titre-branches">Leur histoire, rencontre après rencontre</h2>` : ''}
       <div class="sommaire-histoire" role="navigation" aria-label="Sommaire"><b>Sommaire</b><ul></ul></div>
       <article class="recit recit-histoire">${A.histoire}</article>
     </div>`;
