@@ -374,7 +374,7 @@
       <p class="surtitre">Le grand récit</p>
       <h1>Notre histoire</h1>
       <p class="chapeau">Des Minorquins et des Espagnols d’Algérie, des Alsaciens, des marins du Médoc, des Niçois, des Provençaux, des Poitevins et des Languedociens : comment des familles que tout séparait ont fini par n’en faire qu’une.</p>
-      ${(A.histoires || []).length ? `<h2 class="titre-branches">Les branches de la famille</h2><p class="intro-section">Chaque famille a son propre récit. Touchez une carte pour le lire.</p>${cartesBranches(null)}${schemaRencontres()}<h2 class="titre-branches">Leur histoire, rencontre après rencontre</h2>` : ''}
+      ${(A.histoires || []).length ? `<h2 class="titre-branches">Les branches de la famille</h2><p class="intro-section">Chaque famille a son propre récit. Touchez une carte pour le lire.</p>${cartesBranches(null)}${schemaRencontres()}<h2 class="titre-branches">Toute l’histoire, en bref</h2>` : ''}
       <div class="sommaire-histoire" role="navigation" aria-label="Sommaire"><b>Sommaire</b><ul></ul></div>
       <article class="recit recit-histoire">${A.histoire}</article>
     </div>`;
